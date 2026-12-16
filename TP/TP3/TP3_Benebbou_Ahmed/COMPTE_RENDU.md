@@ -107,8 +107,8 @@ CORS est une règle appliquée par le **navigateur** aux requêtes JavaScript. I
 
 ## 6. Le rendu Git
 
-- Lien de la pull request : (à compléter)
-- Le tag `tp3` existe sur GitHub : (à compléter)
+- Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
+- Le tag `tp3` existe sur GitHub : oui, posé par le groupe ; il ne contient pas ma version, ajoutée ensuite par la pull request
 - `git status` avant le commit : `.env`, `data/` ou `models/` apparaissaient-ils ? non (seul `data/.gitkeep` est suivi)
 
 ## 7. Ce qui reste flou

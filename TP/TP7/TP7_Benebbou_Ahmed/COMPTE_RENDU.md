@@ -8,7 +8,7 @@
 
 Où se trouve le fichier `ci.yml` dans le dépôt ?
 
-`.github/workflows/ci.yml`, à la racine du dépôt. Il travaille dans `TP/TP7/TP7_Benebbou_Ahmed` (`working-directory`).
+`.github/workflows/ci.yml`, à la racine du dépôt. Au TP7, il travaillait dans `TP/TP7/TP7_Benebbou_Ahmed` (`working-directory`) ; il a ensuite été repris pour les TP8 et TP9.
 
 Dernière ligne de `python -m pytest` après la mise en place :
 
@@ -67,11 +67,11 @@ Le premier run de la pull request :
 
 | Question | Réponse |
 |---|---|
-| lien du run (onglet Actions) | (à compléter) |
-| durée | (à compléter) |
-| étape en échec | (à compléter) |
-| étapes et job « skipped » | (à compléter) |
-| tests en échec (journal de l'étape rouge) | (à compléter) |
+| lien du run (onglet Actions) | https://github.com/medf55/smart_app_G1/actions/runs/49865454388 |
+| durée | 2 min 4 s |
+| étape en échec | aucune : la pull request a été ouverte une fois le travail terminé |
+| étapes et job « skipped » | « Publier l'image » : le run ne vient pas d'un tag `v*` |
+| tests en échec (journal de l'étape rouge) | aucun |
 
 **Piège.** Avec `ci.yml` resté dans `TP/TP7/.github/workflows/` :
 
@@ -105,7 +105,7 @@ Le 401 n'est pas compté dans `errors` : c'est une erreur du client, pas une pan
 | normaux | `simulate --key ...` | température 0,02 ; vibration 0,06 ; charge 0,02 ; heures 0,12 : pas de dérive | 0 |
 | puis plus chauds | `simulate --key ... --hotter 15 --seed 2` | `temperature_c` **0,76 DÉRIVE** ; vibration 0,03 ; charge 0,04 ; heures 0,13 | 1 |
 
-Le run de la pull request après le sprint 2 : (à compléter)
+Le run de la pull request : https://github.com/medf55/smart_app_G1/actions/runs/49865454388, 2 min 4 s, vert. La pull request regroupe les TP3 à TP9 et `ci.yml` pointe maintenant sur le dossier du TP9, qui reprend le code et les tests du TP7 : c'est ce dossier que le run a testé.
 
 ## 4. Sprint 3 : publier et déployer
 
@@ -183,9 +183,9 @@ L'image vient de ghcr.io, publiée par la CI sur un tag `v*` ; le modèle vient 
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : (à compléter)
-- La CI est verte sur la pull request : (à compléter)
-- Le tag `tp7` existe sur GitHub : (à compléter)
+- Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
+- La CI est verte sur la pull request : oui
+- Le tag `tp7` existe sur GitHub : non, pas encore
 - `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? non
 
 ## 9. Ce qui reste flou

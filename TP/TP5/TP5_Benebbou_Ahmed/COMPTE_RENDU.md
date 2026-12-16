@@ -142,8 +142,8 @@ Voir `docs/adr/004-choix-du-modele.md` : régression logistique, C = 1, seuil 0,
 
 ## 7. Le rendu Git
 
-- Lien de la pull request : (à compléter)
-- Le tag `tp5` existe sur GitHub : (à compléter)
+- Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
+- Le tag `tp5` existe sur GitHub : oui, posé par le groupe ; il ne contient pas ma version, ajoutée ensuite par la pull request
 - `git status` avant le commit : `mlflow.db`, `mlruns/`, `data/sensors.csv` ou `.dvc/cache` apparaissaient-ils ? non
 
 ## 8. Ce qui reste flou

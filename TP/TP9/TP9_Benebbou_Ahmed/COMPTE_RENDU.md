@@ -173,8 +173,9 @@ Voir `docs/adr/008-reponses-et-citations.md`.
 
 ## 8. Le rendu Git
 
-- CI verte (102 tests passés, image Docker construite), sur un dépôt de test : https://github.com/BENEBBOU/test_Tp9/actions/runs/49852342596
-- Lien de la pull request : (à compléter)
+- Branche `benebbou`. CI verte sur la pull request : https://github.com/medf55/smart_app_G1/actions/runs/49865454388
+- CI verte aussi (102 tests passés, image Docker construite), sur un dépôt de test : https://github.com/BENEBBOU/test_Tp9/actions/runs/49852342596
+- Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
 
 ## 9. Ce qui reste flou
 

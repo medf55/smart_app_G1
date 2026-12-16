@@ -122,8 +122,8 @@ D'où vient l'avertissement ?
 
 ## 5. Le rendu Git
 
-- Lien de la pull request : (à compléter)
-- Le tag `tp4` existe sur GitHub : (à compléter)
+- Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
+- Le tag `tp4` existe sur GitHub : oui, posé par le groupe ; il ne contient pas ma version, ajoutée ensuite par la pull request
 - `git status` avant le commit : `dist/`, `build/` ou `maintai.egg-info/` apparaissaient-ils ? non, ils sont dans `.gitignore`
 
 ## 6. Ce qui reste flou

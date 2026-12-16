@@ -143,7 +143,7 @@ Voir `docs/adr/007-taille-des-morceaux.md` : 150 mots, chevauchement 30.
 
 ## 6. Le rendu Git
 
-Branche `benebbou` ; lien de la pull request et état de la CI : (à compléter)
+Branche `benebbou` ; pull request https://github.com/medf55/smart_app_G1/pull/4. CI verte ; elle teste le dossier du TP9, qui reprend le code et les tests du TP8.
 
 ## 7. Ce qui reste flou
 
