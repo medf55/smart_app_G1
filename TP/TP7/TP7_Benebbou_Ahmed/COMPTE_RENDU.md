@@ -109,25 +109,34 @@ Le run de la pull request : https://github.com/medf55/smart_app_G1/actions/runs/
 
 ## 4. Sprint 3 : publier et déployer
 
-> Cette partie demande un tag `v*` publié et un deuxième PC. Elle n'est pas encore faite. J'ai seulement vérifié `deploy/compose.yaml` sur mon propre PC, avec une image construite localement, dans un dossier sans code source.
+> Les images ont été publiées depuis mon dépôt de test (`BENEBBOU/test_Tp9`), avec le même `ci.yml`. Elles contiennent le code du TP9, qui reprend tout le TP7. Le déploiement a été testé sur mon PC, dans un dossier sans code source ni Python. Le test depuis un **autre** PC reste à faire.
 
-Le nom complet de l'image publiée : (à compléter)
-
-Sortie de `docker compose ps` lors de l'essai **sur mon PC** :
+Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-NAME           IMAGE              SERVICE   STATUS         PORTS
-deploy-api-1   maintai-local:v1   api       Up 9 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
-deploy-ui-1    maintai-local:v1   ui        Up 9 seconds   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
+Image publiée : ghcr.io/benebbou/maintai:v0.7.0
+Image publiée : ghcr.io/benebbou/maintai:v0.7.1
+```
+
+Runs : https://github.com/BENEBBOU/test_Tp9/actions/runs/49868298202 (v0.7.0) et https://github.com/BENEBBOU/test_Tp9/actions/runs/49868319814 (v0.7.1), verts tous les deux, 102 tests passés. Les images sont publiques : elles se téléchargent sans se connecter à ghcr.io.
+
+Sur le PC de déploiement (mon PC pour l'instant), sortie de `docker compose ps` :
+
+```
+NAME                        IMAGE                             SERVICE   STATUS          PORTS
+deploiement_maintai-api-1   ghcr.io/benebbou/maintai:v0.7.0   api       Up 13 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+deploiement_maintai-ui-1    ghcr.io/benebbou/maintai:v0.7.0   ui        Up 12 seconds   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
 ```
 
 | Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
 |---|---|---|
 | `GET /health` | `http://<IP>:8000/health` | (à compléter) |
 | l'interface Streamlit | `http://<IP>:8501` | (à compléter) |
-| `simulate --url ... --hotter 15` | (à compléter) | (à compléter) |
+| `simulate --url ... --hotter 15` | `http://<IP>:8000` | (à compléter) |
 
-`docker compose exec api python -m maintai.drift`, lors de l'essai sur mon PC :
+Depuis mon propre PC, par son adresse réseau `192.168.172.231` : `/health` répond `{"status":"ok","model_loaded":true}` et l'interface répond 200. Cela montre que les ports sont publiés sur le réseau, mais pas que le pare-feu laisse entrer un autre PC.
+
+Sortie de `docker compose exec api python -m maintai.drift` après `simulate --hotter 15` :
 
 ```
 50 relevés reçus, comparés à 5000 relevés d'entraînement
@@ -140,13 +149,21 @@ Dérive sur : temperature_c. Vérifiez les capteurs, puis réentraînez si besoi
 
 Pourquoi l'écart de `temperature_c` est-il plus grand ici qu'au sprint 2 ?
 
-Au sprint 2, le journal contenait déjà 50 relevés normaux : la moyenne portait sur 50 relevés normaux et 50 relevés chauds, ce qui divise l'écart par deux (0,76). Ici le journal est neuf et ne contient que des relevés chauds : 15 °C de plus, pour un écart-type de 10 °C, donnent environ 1,5. En service, il vaudrait mieux calculer la dérive sur une fenêtre récente que sur tout le journal.
+Au sprint 2, le journal contenait déjà 50 relevés normaux : la moyenne portait sur 50 relevés normaux et 50 relevés chauds, ce qui divise l'écart par deux (0,76). Ici, le journal est neuf et ne contient que des relevés chauds : 15 °C de plus, pour un écart-type de 10 °C, donnent environ 1,5. En service, il vaudrait mieux calculer la dérive sur une fenêtre récente que sur tout le journal.
 
-Mise à jour puis retour arrière : (à compléter)
+Mise à jour puis retour arrière :
+
+| Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
+|---|---|---|---|
+| version 1 | `ghcr.io/benebbou/maintai:v0.7.0` | 0.7.0 | 178 s (premier téléchargement de l'image, puis démarrage) |
+| version 2 | `ghcr.io/benebbou/maintai:v0.7.1` | 0.7.1 | 309 s de téléchargement + 18 s de redémarrage |
+| retour arrière | `ghcr.io/benebbou/maintai:v0.7.0` | 0.7.0 | 14 s : l'image est déjà sur le PC |
+
+Le premier essai de mise à jour a échoué : le téléchargement s'est coupé (`unexpected EOF`). Les conteneurs sont restés en v0.7.0 et le service a continué de répondre. La v0.7.1 ne change qu'un numéro de version, mais elle a téléchargé une couche de 215 Mo : la CI reconstruit l'image sans cache, donc la couche des bibliothèques change à chaque version.
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
-Il faut Docker, `compose.yaml`, un `.env` (nom de l'image et clé), et les dossiers `models/` et `data/` de l'artefact de la CI. Il n'y a ni Python, ni code source, ni Git.
+Il faut Docker, `compose.yaml`, un `.env` (nom de l'image et clés), et les dossiers `models/` et `data/`, téléchargés depuis l'artefact `maintai-modele` du run v0.7.0. Il n'y a ni Python, ni code source, ni Git.
 
 ## 5. Comparaison : MLflow + Docker + GitHub Actions, Kubeflow, Azure ML
 
@@ -185,7 +202,7 @@ L'image vient de ghcr.io, publiée par la CI sur un tag `v*` ; le modèle vient 
 
 - Lien de la pull request : https://github.com/medf55/smart_app_G1/pull/4 (TP3 à TP9)
 - La CI est verte sur la pull request : oui
-- Le tag `tp7` existe sur GitHub : non, pas encore
+- Le tag `tp7` existe sur GitHub : non, pas encore (les tags `v0.7.0` et `v0.7.1` sont sur `BENEBBOU/test_Tp9`)
 - `git status` avant le commit : `.env`, `models/`, `logs/` ou `data/*.csv` apparaissaient-ils ? non
 
 ## 9. Ce qui reste flou
