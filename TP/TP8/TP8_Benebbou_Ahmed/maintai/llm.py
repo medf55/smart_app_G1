@@ -21,7 +21,7 @@ class Incident(BaseModel):
 
     machine: str
     symptome: Literal["surchauffe", "vibration", "bruit", "fuite", "arret", "autre"]
-    urgence: int = Field(ge=1, le=3, description="1 = peut attendre, 3 = intervention immédiate")
+    urgence: int = Field(ge=1, le=3, description="1 : peut attendre ; 2 : à traiter ; 3 : immédiat")
     temperature_c: float | None = Field(default=None, ge=-20, le=150)
 
 
@@ -52,14 +52,12 @@ def extraire_incident(message: str, llm: LLM) -> Incident:
         "Extrais l'incident de ce message de technicien. Réponds uniquement en JSON "
         f"avec les champs machine, symptome, urgence (1 à 3), temperature_c.\n\n{message}"
     )
-    for _essai in range(2):
+    for _ in range(2):                          # le premier essai, puis une seule seconde chance
         brut = llm(consigne)
         try:
             return Incident.model_validate_json(brut)
-        except ValidationError as e:
-            erreur = e.errors()[0]
-            champ = ".".join(str(x) for x in erreur["loc"]) or "JSON"
-            consigne += f"\n\nRéponse invalide ({champ} : {erreur['msg']}). Renvoie uniquement le JSON corrigé."
+        except ValidationError as err:
+            consigne += f"\n\nRéponse invalide : {err.errors()[0]['msg']}. Corrige et renvoie uniquement le JSON."
     raise ValueError("Le LLM n'a pas produit de JSON valide")
 
 

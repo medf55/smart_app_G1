@@ -39,13 +39,10 @@ def decouper(texte: str, taille: int = 60, chevauchement: int = 15) -> list[str]
     if not 0 <= chevauchement < taille:
         raise ValueError("Il faut 0 <= chevauchement < taille")
     mots = texte.split()
-    morceaux = []
-    debut = 0
-    while True:
-        morceaux.append(" ".join(mots[debut:debut + taille]))
-        if debut + taille >= len(mots):          # ce morceau atteint la fin du texte
-            return morceaux
-        debut += taille - chevauchement
+    pas = taille - chevauchement
+    # On s'arrête dès que le chevauchement couvre la fin : ni mot perdu, ni morceau fait de mots déjà vus
+    fin = max(len(mots) - chevauchement, 1)
+    return [" ".join(mots[i:i + taille]) for i in range(0, fin, pas)]
 
 
 @dataclass
@@ -83,10 +80,14 @@ def construire_index(dossier: Path, embed: Embedder, taille: int = 60, chevauche
 
 def chercher(question: str, index: Index, embed: Embedder, k: int = 3) -> list[dict]:
     """Les k morceaux les plus proches de la question, du plus proche au moins proche."""
-    vecteur = normaliser(embed([question]))[0]
-    scores = index.vecteurs @ vecteur            # longueurs 1 : le produit scalaire est le cosinus
-    meilleurs = np.argsort(-scores)[:k]
-    return [{**index.morceaux[i], "score": round(float(scores[i]), 3)} for i in meilleurs]
+    q = normaliser(embed([question]))[0]
+    scores = index.vecteurs @ q                 # vecteurs de longueur 1 : le produit est le cosinus
+    meilleurs = np.argsort(scores)[::-1][:k]    # argsort va du plus petit au plus grand : on inverse
+    return [
+        {"source": index.morceaux[i]["source"], "texte": index.morceaux[i]["texte"],
+         "score": round(float(scores[i]), 3)}
+        for i in meilleurs
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

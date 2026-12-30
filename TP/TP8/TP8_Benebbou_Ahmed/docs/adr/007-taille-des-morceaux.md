@@ -1,27 +1,28 @@
 # ADR 007 : taille des morceaux pour la recherche dans les documents
 
-Date : 16/12/2026 · Auteur : BENEBBOU Ahmed
+Date : 23/12/2026 · Auteur : BENEBBOU Ahmed
 
 ## Contexte
-L'assistant doit retrouver, dans 17 documents de maintenance, le passage qui répond à la question d'un technicien. Les morceaux trouvés seront ensuite donnés au LLM : ils doivent contenir la réponse et rester courts.
+Un technicien pose une question avec ses mots ; MaintAI doit retrouver le bon passage parmi 17 documents (2367 mots). En séance 11, un LLM lira les 3 morceaux trouvés pour rédiger la réponse : ils doivent contenir la réponse, sans être trop longs à lire.
 
 ## Options étudiées
-Mesures sur les 15 questions de `rag_eval/questions.jsonl`, avec `qwen3-embedding:0.6b`, sur mon PC sans carte graphique :
+Mesures sur les 15 questions de `rag_eval/questions.jsonl`, avec `qwen3-embedding:0.6b`, sans carte graphique :
 
-| Taille, chevauchement | Morceaux | Index (s) | hit@1 | hit@3 |
-|---|---|---|---|---|
-| 30 mots, 10 | 118 | 182 | 8/15 | 12/15 |
-| 60 mots, 15 | 55 | 80 | 8/15 | 13/15 |
-| 150 mots, 30 | 22 | 71 | 10/15 | 13/15 |
+| Taille, chevauchement | Morceaux | Index (s) | hit@1 | hit@3 | Mots lus par le LLM (k = 3) |
+|---|---|---|---|---|---|
+| 30, 10 | 118 | 93 | 8/15 | 12/15 | 90 au plus |
+| 60, 15 | 55 | 105 | 8/15 | 13/15 | 180 au plus |
+| 150, 30 | 22 | 65 | 10/15 | 13/15 | 450 au plus |
 
-1. 30 mots : les morceaux perdent leur contexte (souvent, le nom de la machine) ; le moins bon résultat et l'index le plus lent.
-2. 60 mots : même hit@3 que 150 mots, avec des textes plus courts pour le LLM, mais le bon passage est moins souvent premier.
-3. 150 mots : le meilleur hit@1, l'index le plus rapide, mais trois morceaux font environ 450 mots à lire pour le LLM.
+1. 30 mots : le moins à lire, mais le moins bon hit@3. La question et sa réponse se retrouvent dans deux morceaux différents.
+2. 60 mots : le même hit@3 que 150 mots, avec 2,5 fois moins de texte, mais le bon passage est moins souvent en tête.
+3. 150 mots : le meilleur hit@1 et l'index le plus rapide, mais beaucoup de texte à lire.
 
 ## Décision
-150 mots, avec un chevauchement de 30 : le bon passage arrive plus souvent en tête.
+150 mots, avec un chevauchement de 30. Le bon passage est plus souvent premier, et une procédure tient presque entière dans un morceau : le LLM verra le seuil et la consigne ensemble.
 
 ## Conséquences
-- Les deux questions ratées (chiffons, courroie du compresseur C1) sont dans des documents longs qui abordent plusieurs sujets : un morceau de 150 mots les mélange.
-- Découper par titre ou par paragraphe, plutôt que par nombre de mots, serait la prochaine piste.
-- 15 questions seulement : une question vaut environ 7 points, et l'écart de hit@1 n'est que de deux questions. Mesure à refaire avec plus de questions.
+- Coût en séance 11 : jusqu'à 450 mots à lire par question, au lieu de 180 avec 60 mots. Sans carte graphique, la réponse sera plus lente.
+- Un morceau long mélange plusieurs sujets. C'est la cause des deux questions ratées (chiffons huileux, courroie du compresseur C1) : le bon morceau n'arrive que 4e.
+- Si les réponses sont trop lentes, revenir à 60 mots : le hit@3 est le même.
+- L'écart de hit@1 ne porte que sur 2 questions sur 15. Il faudra le vérifier avec plus de questions.
